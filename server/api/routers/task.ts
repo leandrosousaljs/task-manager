@@ -47,8 +47,12 @@ export const taskRouter = router({
   create: publicProcedure
     .input(
       z.object({
-        title: z.string().trim().min(1, 'O título é obrigatório'),
-        description: z.string().trim().optional(),
+        title: z
+          .string()
+          .trim()
+          .min(3, 'O título deve ter pelo menos 3 caracteres')
+          .max(100, 'O título deve ter no máximo 100 caracteres'),
+        description: z.string().trim().max(500, 'A descrição deve ter no máximo 500 caracteres').optional(),
       }),
     )
     .mutation(({ input }) => {
@@ -68,8 +72,12 @@ export const taskRouter = router({
     .input(
       z.object({
         id: z.string(),
-        title: z.string().trim().min(1, 'O título é obrigatório'),
-        description: z.string().trim().optional(),
+        title: z
+          .string()
+          .trim()
+          .min(3, 'O título deve ter pelo menos 3 caracteres')
+          .max(100, 'O título deve ter no máximo 100 caracteres'),
+        description: z.string().trim().max(500, 'A descrição deve ter no máximo 500 caracteres').optional(),
       }),
     )
     .mutation(({ input }) => {
