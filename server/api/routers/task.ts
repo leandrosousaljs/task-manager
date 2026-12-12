@@ -3,6 +3,8 @@ import { TRPCError } from '@trpc/server';
 
 import { tasks } from '@/server/data/taskStore';
 import { publicProcedure, router } from '../trpc';
+import connectToDatabase from '@/server/db/mongodb';
+import Task from '@/models/task.model';
 
 export const taskRouter = router({
   listPaginated: publicProcedure
@@ -12,12 +14,14 @@ export const taskRouter = router({
         limit: z.number().int().min(1).max(50).default(10),
       }),
     )
-    .query(({ input }) => {
+    .query(async ({ input }) => {
+      await connectToDatabase();
+
       const offset = input.cursor ?? 0;
 
-      const items = tasks.slice(offset, offset + input.limit);
+      const items = await Task.find().sort({ _id: -1 }).skip(offset).limit(input.limit).lean();
 
-      const nextCursor = offset + items.length < tasks.length ? offset + items.length : null;
+      const nextCursor = items.length === input.limit ? offset + input.limit : null;
 
       return {
         items,
