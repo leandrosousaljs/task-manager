@@ -10,22 +10,36 @@ export const taskRouter = router({
   listPaginated: publicProcedure
     .input(
       z.object({
-        cursor: z.number().int().min(0).nullish(),
+        cursor: z
+          .string()
+          .regex(/^[a-f\d]{24}$/i)
+          .nullish(),
         limit: z.number().int().min(1).max(50).default(10),
       }),
     )
     .query(async ({ input }) => {
       await connectToDatabase();
 
-      const offset = input.cursor ?? 0;
+      const filter = input.cursor ? { _id: { $lt: input.cursor } } : {};
 
-      const items = await Task.find().sort({ _id: -1 }).skip(offset).limit(input.limit).lean();
+      const tasks = await Task.find(filter)
+        .sort({ _id: -1 })
+        .limit(input.limit + 1)
+        .lean();
 
-      const nextCursor = items.length === input.limit ? offset + input.limit : null;
+      const hasMore = tasks.length > input.limit;
+      const page = hasMore ? tasks.slice(0, input.limit) : tasks;
+
+      const items = page.map(({ _id, title, description, createdAt }) => ({
+        id: _id.toString(),
+        title,
+        description,
+        createdAt,
+      }));
 
       return {
         items,
-        nextCursor,
+        nextCursor: hasMore ? tasks[tasks.length - 1]._id : null,
       };
     }),
 
