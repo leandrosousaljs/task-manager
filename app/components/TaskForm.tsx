@@ -27,7 +27,7 @@ const TaskForm = ({ task }: TaskFormProps) => {
   const createMutation = useMutation(
     trpc.task.create.mutationOptions({
       onSuccess: async () => {
-        await queryClient.invalidateQueries(trpc.task.listPaginated.infiniteQueryFilter({ limit: 10 }));
+        await queryClient.invalidateQueries(trpc.task.list.infiniteQueryFilter({ limit: 10 }));
 
         showToast('Tarefa criada com sucesso!', 'success');
         router.push('/');
@@ -42,7 +42,7 @@ const TaskForm = ({ task }: TaskFormProps) => {
   const updateMutation = useMutation(
     trpc.task.update.mutationOptions({
       onSuccess: async () => {
-        await queryClient.invalidateQueries(trpc.task.listPaginated.infiniteQueryFilter({ limit: 10 }));
+        await queryClient.invalidateQueries(trpc.task.list.infiniteQueryFilter({ limit: 10 }));
 
         showToast('Tarefa atualizada com sucesso!', 'success');
         router.push('/');

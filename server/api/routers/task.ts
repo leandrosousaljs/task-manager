@@ -5,9 +5,10 @@ import { tasks } from '@/server/data/taskStore';
 import { publicProcedure, router } from '../trpc';
 import connectToDatabase from '@/server/db/mongodb';
 import Task from '@/models/task.model';
+import { objectId, toTask } from '@/lib/utils';
 
 export const taskRouter = router({
-  listPaginated: publicProcedure
+  list: publicProcedure
     .input(
       z.object({
         cursor: z
@@ -43,24 +44,20 @@ export const taskRouter = router({
       };
     }),
 
-  getById: publicProcedure
-    .input(
-      z.object({
-        id: z.string().trim().min(1, 'O ID é obrigatório'),
-      }),
-    )
-    .query(({ input }) => {
-      const task = tasks.find((t) => t.id === input.id);
+  getById: publicProcedure.input(z.object({ id: objectId })).query(async ({ input }) => {
+    await connectToDatabase();
 
-      if (!task) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: 'Tarefa não encontrada',
-        });
-      }
+    const task = await Task.findById(input.id).lean();
 
-      return task;
-    }),
+    if (!task) {
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: 'Tarefa não encontrada',
+      });
+    }
+
+    return toTask(task);
+  }),
 
   create: publicProcedure
     .input(

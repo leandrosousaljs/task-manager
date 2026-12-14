@@ -11,14 +11,14 @@ import { Spinner } from '@/components/ui/spinner';
 import TaskItem from './TaskItem';
 
 type TaskListProps = {
-  initialPage: Awaited<ReturnType<typeof createCallerInstance.task.listPaginated>>;
+  initialPage: Awaited<ReturnType<typeof createCallerInstance.task.list>>;
 };
 
 const TaskList = ({ initialPage }: TaskListProps) => {
   const trpc = useTRPC();
 
   const tasksQuery = useInfiniteQuery({
-    ...trpc.task.listPaginated.infiniteQueryOptions(
+    ...trpc.task.list.infiniteQueryOptions(
       { limit: 10 },
       {
         initialCursor: null,

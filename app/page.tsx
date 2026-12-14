@@ -10,7 +10,7 @@ export const instant = false;
 export default async function Home() {
   await connection();
 
-  const initialPage = await createCallerInstance.task.listPaginated({ cursor: null, limit: 10 });
+  const initialPage = await createCallerInstance.task.list({ cursor: null, limit: 10 });
 
   return (
     <main className="container mx-auto px-4 py-8 max-w-5xl">
