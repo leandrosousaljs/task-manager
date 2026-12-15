@@ -6,6 +6,7 @@ import { publicProcedure, router } from '../trpc';
 import connectToDatabase from '@/server/db/mongodb';
 import Task from '@/models/task.model';
 import { objectId, toTask } from '@/lib/utils';
+import { TaskDoc } from '@/types';
 
 export const taskRouter = router({
   list: publicProcedure
@@ -70,17 +71,15 @@ export const taskRouter = router({
         description: z.string().trim().max(500, 'A descrição deve ter no máximo 500 caracteres').optional(),
       }),
     )
-    .mutation(({ input }) => {
-      const newTask = {
-        id: crypto.randomUUID(),
+    .mutation(async ({ input }) => {
+      await connectToDatabase();
+
+      const newTask = await Task.create({
         title: input.title,
         description: input.description,
-        createdAt: new Date(),
-      };
+      });
 
-      tasks.unshift(newTask);
-
-      return newTask;
+      return toTask(newTask);
     }),
 
   update: publicProcedure
