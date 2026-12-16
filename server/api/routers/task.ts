@@ -6,7 +6,6 @@ import { publicProcedure, router } from '../trpc';
 import connectToDatabase from '@/server/db/mongodb';
 import Task from '@/models/task.model';
 import { objectId, toTask } from '@/lib/utils';
-import { TaskDoc } from '@/types';
 
 export const taskRouter = router({
   list: publicProcedure
@@ -85,7 +84,7 @@ export const taskRouter = router({
   update: publicProcedure
     .input(
       z.object({
-        id: z.string(),
+        id: objectId,
         title: z
           .string()
           .trim()
@@ -94,8 +93,14 @@ export const taskRouter = router({
         description: z.string().trim().max(500, 'A descrição deve ter no máximo 500 caracteres').optional(),
       }),
     )
-    .mutation(({ input }) => {
-      const task = tasks.find((t) => t.id === input.id);
+    .mutation(async ({ input }) => {
+      await connectToDatabase();
+
+      const task = await Task.findByIdAndUpdate(
+        input.id,
+        { title: input.title, description: input.description },
+        { new: true, runValidators: true },
+      ).lean();
 
       if (!task) {
         throw new TRPCError({
@@ -104,10 +109,7 @@ export const taskRouter = router({
         });
       }
 
-      task.title = input.title;
-      task.description = input.description;
-
-      return task;
+      return toTask(task);
     }),
 
   delete: publicProcedure
