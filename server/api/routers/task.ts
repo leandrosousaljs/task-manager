@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 
-import { tasks } from '@/server/data/taskStore';
 import { publicProcedure, router } from '../trpc';
 import connectToDatabase from '@/server/db/mongodb';
 import Task from '@/models/task.model';
@@ -115,21 +114,21 @@ export const taskRouter = router({
   delete: publicProcedure
     .input(
       z.object({
-        id: z.string(),
+        id: objectId,
       }),
     )
-    .mutation(({ input }) => {
-      const taskIndex = tasks.findIndex((t) => t.id === input.id);
+    .mutation(async ({ input }) => {
+      await connectToDatabase();
 
-      if (taskIndex === -1) {
+      const task = await Task.findByIdAndDelete(input.id).lean();
+
+      if (!task) {
         throw new TRPCError({
           code: 'NOT_FOUND',
           message: 'Tarefa não encontrada',
         });
       }
 
-      const deletedTask = tasks.splice(taskIndex, 1)[0];
-
-      return deletedTask;
+      return toTask(task);
     }),
 });
