@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 
 import { publicProcedure, router } from '../trpc';
-import connectToDatabase from '@/server/db/mongodb';
 import Task from '@/models/task.model';
 import { objectId, toTask } from '@/lib/utils';
 
@@ -18,8 +17,6 @@ export const taskRouter = router({
       }),
     )
     .query(async ({ input }) => {
-      await connectToDatabase();
-
       const filter = input.cursor ? { _id: { $lt: input.cursor } } : {};
 
       const tasks = await Task.find(filter)
@@ -44,8 +41,6 @@ export const taskRouter = router({
     }),
 
   getById: publicProcedure.input(z.object({ id: objectId })).query(async ({ input }) => {
-    await connectToDatabase();
-
     const task = await Task.findById(input.id).lean();
 
     if (!task) {
@@ -70,8 +65,6 @@ export const taskRouter = router({
       }),
     )
     .mutation(async ({ input }) => {
-      await connectToDatabase();
-
       const newTask = await Task.create({
         title: input.title,
         description: input.description,
@@ -93,8 +86,6 @@ export const taskRouter = router({
       }),
     )
     .mutation(async ({ input }) => {
-      await connectToDatabase();
-
       const task = await Task.findByIdAndUpdate(
         input.id,
         { title: input.title, description: input.description },
@@ -118,8 +109,6 @@ export const taskRouter = router({
       }),
     )
     .mutation(async ({ input }) => {
-      await connectToDatabase();
-
       const task = await Task.findByIdAndDelete(input.id).lean();
 
       if (!task) {
