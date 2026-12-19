@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTRPC } from '@/trpc/Provider';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import type { Task } from '@/server/data/taskStore';
+import type { Task } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
