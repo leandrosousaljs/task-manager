@@ -10,7 +10,13 @@ export const instant = false;
 export default async function Home() {
   await connection();
 
-  const initialPage = await createCallerInstance.task.list({ cursor: null, limit: 10 });
+  let initialPage;
+
+  try {
+    initialPage = await createCallerInstance.task.list({ cursor: null, limit: 10 });
+  } catch (error) {
+    console.error('Error fetching initial tasks:', error);
+  }
 
   return (
     <main className="container mx-auto px-4 py-8 max-w-5xl">
