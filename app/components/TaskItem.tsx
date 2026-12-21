@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { Task } from '@/server/data/taskStore';
+import type { Task } from '@/types';
 import DeleteTaskButton from './DeleteTaskButton';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
