@@ -36,7 +36,7 @@ export const taskRouter = router({
 
       return {
         items,
-        nextCursor: hasMore ? tasks[tasks.length - 1]._id : null,
+        nextCursor: hasMore ? items[items.length - 1].id : null,
       };
     }),
 
@@ -89,7 +89,7 @@ export const taskRouter = router({
       const task = await Task.findByIdAndUpdate(
         input.id,
         { title: input.title, description: input.description },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       ).lean();
 
       if (!task) {

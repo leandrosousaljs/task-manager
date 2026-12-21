@@ -22,6 +22,7 @@ const connectToDatabase = async () => {
   } catch (error) {
     globalForMongoose.mongoosePromise = undefined;
     console.error('Error connecting to MongoDB:', error);
+    throw error;
   }
 };
 
