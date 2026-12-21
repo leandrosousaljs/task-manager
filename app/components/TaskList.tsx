@@ -4,39 +4,42 @@ import { useEffect, useRef } from 'react';
 import { createCallerInstance } from '@/server/api/root';
 import { useTRPC } from '@/trpc/Provider';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Inbox } from 'lucide-react';
+import { CircleAlert, Inbox } from 'lucide-react';
 
 import { useToast } from '@/components/ui/toast';
 import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@/components/ui/button';
 import TaskItem from './TaskItem';
 
 type TaskListProps = {
-  initialPage: Awaited<ReturnType<typeof createCallerInstance.task.listPaginated>>;
+  initialPage?: Awaited<ReturnType<typeof createCallerInstance.task.list>>;
 };
 
 const TaskList = ({ initialPage }: TaskListProps) => {
   const trpc = useTRPC();
 
   const tasksQuery = useInfiniteQuery({
-    ...trpc.task.listPaginated.infiniteQueryOptions(
+    ...trpc.task.list.infiniteQueryOptions(
       { limit: 10 },
       {
         initialCursor: null,
         getNextPageParam: (lastPage) => lastPage.nextCursor,
       },
     ),
-    initialData: {
-      pages: [
-        {
-          ...initialPage,
-          items: initialPage.items.map((task) => ({
-            ...task,
-            dataCriacao: task.dataCriacao.toISOString(),
-          })),
-        },
-      ],
-      pageParams: [null],
-    },
+    initialData: initialPage
+      ? {
+          pages: [
+            {
+              ...initialPage,
+              items: initialPage.items.map((task) => ({
+                ...task,
+                createdAt: task.createdAt.toISOString(),
+              })),
+            },
+          ],
+          pageParams: [null],
+        }
+      : undefined,
   });
 
   const tasks = tasksQuery.data?.pages.flatMap((page) => page.items) ?? [];
@@ -71,6 +74,24 @@ const TaskList = ({ initialPage }: TaskListProps) => {
 
     return () => observer.disconnect();
   }, [tasksQuery.hasNextPage, tasksQuery.isFetchingNextPage, tasksQuery.fetchNextPage]);
+
+  if (tasksQuery.isPending) {
+    return (
+      <div className="flex min-h-64 items-center justify-center py-16">
+        <Spinner className="size-6" />
+      </div>
+    );
+  }
+
+  if (tasksQuery.isError && tasks.length === 0) {
+    return (
+      <div className="flex min-h-64 flex-col items-center justify-center gap-4 px-4 py-12 text-center">
+        <CircleAlert className="size-10 text-destructive" aria-hidden="true" />
+        <p className="font-medium text-foreground">Não foi possível carregar suas tarefas.</p>
+        <Button onClick={() => tasksQuery.refetch()}>Tente novamente</Button>
+      </div>
+    );
+  }
 
   if (tasks.length === 0) {
     return (

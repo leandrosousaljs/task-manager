@@ -19,7 +19,7 @@ const DeleteTaskButton = ({ id }: { id: string }) => {
   const deleteMutation = useMutation(
     trpc.task.delete.mutationOptions({
       onSuccess: async () => {
-        await queryClient.invalidateQueries(trpc.task.listPaginated.infiniteQueryFilter({ limit: 10 }));
+        await queryClient.invalidateQueries(trpc.task.list.infiniteQueryFilter({ limit: 10 }));
 
         showToast('Tarefa excluída com sucesso!', 'success');
       },

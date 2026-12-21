@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTRPC } from '@/trpc/Provider';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import type { Task } from '@/server/data/taskStore';
+import type { Task } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,8 +16,8 @@ type TaskFormProps = {
 };
 
 const TaskForm = ({ task }: TaskFormProps) => {
-  const [titulo, setTitulo] = useState(task?.titulo ?? '');
-  const [descricao, setDescricao] = useState(task?.descricao ?? '');
+  const [title, setTitle] = useState(task?.title ?? '');
+  const [description, setDescription] = useState(task?.description ?? '');
   const { showToast } = useToast();
 
   const router = useRouter();
@@ -27,7 +27,7 @@ const TaskForm = ({ task }: TaskFormProps) => {
   const createMutation = useMutation(
     trpc.task.create.mutationOptions({
       onSuccess: async () => {
-        await queryClient.invalidateQueries(trpc.task.listPaginated.infiniteQueryFilter({ limit: 10 }));
+        await queryClient.invalidateQueries(trpc.task.list.infiniteQueryFilter({ limit: 10 }));
 
         showToast('Tarefa criada com sucesso!', 'success');
         router.push('/');
@@ -42,7 +42,7 @@ const TaskForm = ({ task }: TaskFormProps) => {
   const updateMutation = useMutation(
     trpc.task.update.mutationOptions({
       onSuccess: async () => {
-        await queryClient.invalidateQueries(trpc.task.listPaginated.infiniteQueryFilter({ limit: 10 }));
+        await queryClient.invalidateQueries(trpc.task.list.infiniteQueryFilter({ limit: 10 }));
 
         showToast('Tarefa atualizada com sucesso!', 'success');
         router.push('/');
@@ -57,21 +57,21 @@ const TaskForm = ({ task }: TaskFormProps) => {
   const isLoading = createMutation.isPending || updateMutation.isPending;
 
   useEffect(() => {
-    setTitulo(task?.titulo ?? '');
-    setDescricao(task?.descricao ?? '');
+    setTitle(task?.title ?? '');
+    setDescription(task?.description ?? '');
   }, [task?.id]);
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!titulo.trim()) {
+    if (!title.trim()) {
       showToast('O título é obrigatório.', 'error');
       return;
     }
 
     const input = {
-      titulo: titulo.trim(),
-      descricao: descricao.trim(),
+      title: title.trim(),
+      description: description.trim(),
     };
 
     if (task) {
@@ -84,13 +84,13 @@ const TaskForm = ({ task }: TaskFormProps) => {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="space-y-2">
-        <label htmlFor="titulo" className="text-sm font-medium text-foreground">
+        <label htmlFor="title" className="text-sm font-medium text-foreground">
           Título
         </label>
         <Input
-          id="titulo"
-          value={titulo}
-          onChange={(e) => setTitulo(e.target.value)}
+          id="title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
           required
           type="text"
           placeholder="Digite o título da tarefa"
@@ -99,13 +99,13 @@ const TaskForm = ({ task }: TaskFormProps) => {
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="descricao" className="text-sm font-medium text-foreground">
+        <label htmlFor="description" className="text-sm font-medium text-foreground">
           Descrição
         </label>
         <Textarea
-          id="descricao"
-          value={descricao}
-          onChange={(e) => setDescricao(e.target.value)}
+          id="description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
           placeholder="Digite a descrição da tarefa"
           disabled={isLoading}
         />

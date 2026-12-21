@@ -1,79 +1,96 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 
-import { tasks } from '@/server/data/taskStore';
 import { publicProcedure, router } from '../trpc';
+import Task from '@/models/task.model';
+import { objectId, toTask } from '@/lib/utils';
 
 export const taskRouter = router({
-  listPaginated: publicProcedure
+  list: publicProcedure
     .input(
       z.object({
-        cursor: z.number().int().min(0).nullish(),
+        cursor: z
+          .string()
+          .regex(/^[a-f\d]{24}$/i)
+          .nullish(),
         limit: z.number().int().min(1).max(50).default(10),
       }),
     )
-    .query(({ input }) => {
-      const offset = input.cursor ?? 0;
+    .query(async ({ input }) => {
+      const filter = input.cursor ? { _id: { $lt: input.cursor } } : {};
 
-      const items = tasks.slice(offset, offset + input.limit);
+      const tasks = await Task.find(filter)
+        .sort({ _id: -1 })
+        .limit(input.limit + 1)
+        .lean();
 
-      const nextCursor = offset + items.length < tasks.length ? offset + items.length : null;
+      const hasMore = tasks.length > input.limit;
+      const page = hasMore ? tasks.slice(0, input.limit) : tasks;
+
+      const items = page.map(({ _id, title, description, createdAt }) => ({
+        id: _id.toString(),
+        title,
+        description,
+        createdAt,
+      }));
 
       return {
         items,
-        nextCursor,
+        nextCursor: hasMore ? items[items.length - 1].id : null,
       };
     }),
 
-  getById: publicProcedure
-    .input(
-      z.object({
-        id: z.string().trim().min(1, 'O ID é obrigatório'),
-      }),
-    )
-    .query(({ input }) => {
-      const task = tasks.find((t) => t.id === input.id);
+  getById: publicProcedure.input(z.object({ id: objectId })).query(async ({ input }) => {
+    const task = await Task.findById(input.id).lean();
 
-      if (!task) {
-        throw new TRPCError({
-          code: 'NOT_FOUND',
-          message: 'Tarefa não encontrada',
-        });
-      }
+    if (!task) {
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: 'Tarefa não encontrada',
+      });
+    }
 
-      return task;
-    }),
+    return toTask(task);
+  }),
 
   create: publicProcedure
     .input(
       z.object({
-        titulo: z.string().trim().min(1, 'O título é obrigatório'),
-        descricao: z.string().trim().optional(),
+        title: z
+          .string()
+          .trim()
+          .min(3, 'O título deve ter pelo menos 3 caracteres')
+          .max(100, 'O título deve ter no máximo 100 caracteres'),
+        description: z.string().trim().max(500, 'A descrição deve ter no máximo 500 caracteres').optional(),
       }),
     )
-    .mutation(({ input }) => {
-      const newTask = {
-        id: crypto.randomUUID(),
-        titulo: input.titulo,
-        descricao: input.descricao,
-        dataCriacao: new Date(),
-      };
+    .mutation(async ({ input }) => {
+      const newTask = await Task.create({
+        title: input.title,
+        description: input.description,
+      });
 
-      tasks.unshift(newTask);
-
-      return newTask;
+      return toTask(newTask);
     }),
 
   update: publicProcedure
     .input(
       z.object({
-        id: z.string(),
-        titulo: z.string().trim().min(1, 'O título é obrigatório'),
-        descricao: z.string().trim().optional(),
+        id: objectId,
+        title: z
+          .string()
+          .trim()
+          .min(3, 'O título deve ter pelo menos 3 caracteres')
+          .max(100, 'O título deve ter no máximo 100 caracteres'),
+        description: z.string().trim().max(500, 'A descrição deve ter no máximo 500 caracteres').optional(),
       }),
     )
-    .mutation(({ input }) => {
-      const task = tasks.find((t) => t.id === input.id);
+    .mutation(async ({ input }) => {
+      const task = await Task.findByIdAndUpdate(
+        input.id,
+        { title: input.title, description: input.description },
+        { returnDocument: 'after', runValidators: true },
+      ).lean();
 
       if (!task) {
         throw new TRPCError({
@@ -82,30 +99,25 @@ export const taskRouter = router({
         });
       }
 
-      task.titulo = input.titulo;
-      task.descricao = input.descricao;
-
-      return task;
+      return toTask(task);
     }),
 
   delete: publicProcedure
     .input(
       z.object({
-        id: z.string(),
+        id: objectId,
       }),
     )
-    .mutation(({ input }) => {
-      const taskIndex = tasks.findIndex((t) => t.id === input.id);
+    .mutation(async ({ input }) => {
+      const task = await Task.findByIdAndDelete(input.id).lean();
 
-      if (taskIndex === -1) {
+      if (!task) {
         throw new TRPCError({
           code: 'NOT_FOUND',
           message: 'Tarefa não encontrada',
         });
       }
 
-      const deletedTask = tasks.splice(taskIndex, 1)[0];
-
-      return deletedTask;
+      return toTask(task);
     }),
 });
