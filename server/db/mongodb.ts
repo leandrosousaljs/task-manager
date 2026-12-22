@@ -11,14 +11,13 @@ const globalForMongoose = globalThis as typeof globalThis & {
 };
 
 const connectToDatabase = async () => {
-  if (!globalForMongoose.mongoosePromise) {
-    globalForMongoose.mongoosePromise = mongoose.connect(DB_URI);
-  }
+  globalForMongoose.mongoosePromise ??= mongoose.connect(DB_URI).then((m) => {
+    console.log('Connected to MongoDB');
+    return m;
+  });
 
   try {
-    await globalForMongoose.mongoosePromise;
-    console.log('Connected to MongoDB');
-    return globalForMongoose.mongoosePromise;
+    return await globalForMongoose.mongoosePromise;
   } catch (error) {
     globalForMongoose.mongoosePromise = undefined;
     console.error('Error connecting to MongoDB:', error);
