@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import { createCallerInstance } from '@/server/api/root';
 import TaskList from './components/TaskList';
 import { Button } from '@/components/ui/button';
+import AuthButton from './components/AuthButton'
 
 export const instant = false;
 
@@ -24,6 +25,7 @@ export default async function Home() {
         <div>
           <h1 className="text-3xl font-bold text-foreground">Minhas Tarefas</h1>
         </div>
+        <AuthButton />
         <Button asChild className="gap-2">
           <Link href="/tasks/new">Nova Tarefa</Link>
         </Button>
