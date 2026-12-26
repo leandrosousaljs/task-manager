@@ -1,5 +1,5 @@
 import { taskRouter } from './routers/task';
-import { createCallerFactory, router } from './trpc';
+import { createCallerFactory, createContext, router } from './trpc';
 
 export const appRouter = router({
   task: taskRouter,
@@ -7,6 +7,6 @@ export const appRouter = router({
 
 const createCaller = createCallerFactory(appRouter);
 
-export const createCallerInstance = createCaller({});
+export const createCallerInstance = createCaller(createContext);
 
 export type AppRouter = typeof appRouter;
