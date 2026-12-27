@@ -3,11 +3,20 @@
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { authClient } from '@/lib/authClient';
+import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 
 const AuthButton = () => {
   const { data: session, isPending } = authClient.useSession();
 
-  console.log(session);
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const handleSignOut = async () => {
+    await authClient.signOut();
+    queryClient.removeQueries();
+    router.refresh();
+  };
 
   if (isPending) {
     return <Spinner className="w-6 h-6" />;
@@ -17,7 +26,7 @@ const AuthButton = () => {
     return (
       <div className="flex items-center gap-2">
         <span>{session.user.name}</span>
-        <Button variant="destructive" onClick={() => authClient.signOut()}>
+        <Button variant="destructive" onClick={handleSignOut}>
           Sign out
         </Button>
       </div>
