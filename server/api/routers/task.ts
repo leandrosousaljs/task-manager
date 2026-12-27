@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 
-import { publicProcedure, router } from '../trpc';
+import { protectedProcedure, router } from '../trpc';
 import Task from '@/models/task.model';
 import { objectId, toTask } from '@/lib/utils';
 
 export const taskRouter = router({
-  list: publicProcedure
+  list: protectedProcedure
     .input(
       z.object({
         cursor: z
@@ -40,7 +40,7 @@ export const taskRouter = router({
       };
     }),
 
-  getById: publicProcedure.input(z.object({ id: objectId })).query(async ({ input }) => {
+  getById: protectedProcedure.input(z.object({ id: objectId })).query(async ({ input }) => {
     const task = await Task.findById(input.id).lean();
 
     if (!task) {
@@ -53,7 +53,7 @@ export const taskRouter = router({
     return toTask(task);
   }),
 
-  create: publicProcedure
+  create: protectedProcedure
     .input(
       z.object({
         title: z
@@ -73,7 +73,7 @@ export const taskRouter = router({
       return toTask(newTask);
     }),
 
-  update: publicProcedure
+  update: protectedProcedure
     .input(
       z.object({
         id: objectId,
@@ -102,7 +102,7 @@ export const taskRouter = router({
       return toTask(task);
     }),
 
-  delete: publicProcedure
+  delete: protectedProcedure
     .input(
       z.object({
         id: objectId,

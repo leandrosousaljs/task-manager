@@ -1,22 +1,28 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
+import { headers } from 'next/headers';
 
 import { createCallerInstance } from '@/server/api/root';
 import TaskList from './components/TaskList';
 import { Button } from '@/components/ui/button';
-import AuthButton from './components/AuthButton'
+import AuthButton from './components/AuthButton';
+import { auth } from '@/server/auth';
 
 export const instant = false;
 
 export default async function Home() {
   await connection();
 
+  const session = await auth.api.getSession({ headers: await headers() });
+
   let initialPage;
 
-  try {
-    initialPage = await createCallerInstance.task.list({ cursor: null, limit: 10 });
-  } catch (error) {
-    console.error('Error fetching initial tasks:', error);
+  if (session) {
+    try {
+      initialPage = await createCallerInstance.task.list({ cursor: null, limit: 10 });
+    } catch (error) {
+      console.error('Error fetching initial tasks:', error);
+    }
   }
 
   return (
@@ -31,7 +37,7 @@ export default async function Home() {
         </Button>
       </div>
 
-      <TaskList initialPage={initialPage} />
+      <TaskList initialPage={initialPage} isLoggedIn={!!session} />
     </main>
   );
 }

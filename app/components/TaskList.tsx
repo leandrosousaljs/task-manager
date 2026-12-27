@@ -13,12 +13,14 @@ import TaskItem from './TaskItem';
 
 type TaskListProps = {
   initialPage?: Awaited<ReturnType<typeof createCallerInstance.task.list>>;
+  isLoggedIn?: boolean;
 };
 
-const TaskList = ({ initialPage }: TaskListProps) => {
+const TaskList = ({ initialPage, isLoggedIn }: TaskListProps) => {
   const trpc = useTRPC();
 
   const tasksQuery = useInfiniteQuery({
+    enabled: isLoggedIn,
     ...trpc.task.list.infiniteQueryOptions(
       { limit: 10 },
       {
@@ -74,6 +76,14 @@ const TaskList = ({ initialPage }: TaskListProps) => {
 
     return () => observer.disconnect();
   }, [tasksQuery.hasNextPage, tasksQuery.isFetchingNextPage, tasksQuery.fetchNextPage]);
+
+  if (!isLoggedIn) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
+        <p className="text-muted-foreground text-sm max-w-xs">Faça login para visualizar suas tarefas.</p>
+      </div>
+    );
+  }
 
   if (tasksQuery.isPending) {
     return (
