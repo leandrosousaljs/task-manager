@@ -3,21 +3,21 @@ import { TRPCError } from '@trpc/server';
 
 import { protectedProcedure, router } from '../trpc';
 import Task from '@/models/task.model';
-import { objectId, toTask } from '@/lib/utils';
+import { objectId, toTask } from '../utils';
 
 export const taskRouter = router({
   list: protectedProcedure
     .input(
       z.object({
-        cursor: z
-          .string()
-          .regex(/^[a-f\d]{24}$/i)
-          .nullish(),
+        cursor: objectId.nullish(),
         limit: z.number().int().min(1).max(50).default(10),
       }),
     )
-    .query(async ({ input }) => {
-      const filter = input.cursor ? { _id: { $lt: input.cursor } } : {};
+    .query(async ({ ctx, input }) => {
+      const filter = {
+        userId: ctx.user.id,
+        ...(input.cursor && { _id: { $lt: input.cursor } }),
+      };
 
       const tasks = await Task.find(filter)
         .sort({ _id: -1 })
@@ -27,12 +27,7 @@ export const taskRouter = router({
       const hasMore = tasks.length > input.limit;
       const page = hasMore ? tasks.slice(0, input.limit) : tasks;
 
-      const items = page.map(({ _id, title, description, createdAt }) => ({
-        id: _id.toString(),
-        title,
-        description,
-        createdAt,
-      }));
+      const items = page.map(toTask);
 
       return {
         items,
@@ -40,8 +35,11 @@ export const taskRouter = router({
       };
     }),
 
-  getById: protectedProcedure.input(z.object({ id: objectId })).query(async ({ input }) => {
-    const task = await Task.findById(input.id).lean();
+  getById: protectedProcedure.input(z.object({ id: objectId })).query(async ({ ctx, input }) => {
+    const task = await Task.findOne({
+      _id: input.id,
+      userId: ctx.user.id,
+    }).lean();
 
     if (!task) {
       throw new TRPCError({
@@ -64,10 +62,11 @@ export const taskRouter = router({
         description: z.string().trim().max(500, 'A descrição deve ter no máximo 500 caracteres').optional(),
       }),
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       const newTask = await Task.create({
         title: input.title,
         description: input.description,
+        userId: ctx.user.id,
       });
 
       return toTask(newTask);
@@ -85,9 +84,9 @@ export const taskRouter = router({
         description: z.string().trim().max(500, 'A descrição deve ter no máximo 500 caracteres').optional(),
       }),
     )
-    .mutation(async ({ input }) => {
-      const task = await Task.findByIdAndUpdate(
-        input.id,
+    .mutation(async ({ ctx, input }) => {
+      const task = await Task.findOneAndUpdate(
+        { _id: input.id, userId: ctx.user.id },
         { title: input.title, description: input.description },
         { returnDocument: 'after', runValidators: true },
       ).lean();
@@ -108,8 +107,11 @@ export const taskRouter = router({
         id: objectId,
       }),
     )
-    .mutation(async ({ input }) => {
-      const task = await Task.findByIdAndDelete(input.id).lean();
+    .mutation(async ({ ctx, input }) => {
+      const task = await Task.findOneAndDelete({
+        _id: input.id,
+        userId: ctx.user.id,
+      }).lean();
 
       if (!task) {
         throw new TRPCError({
