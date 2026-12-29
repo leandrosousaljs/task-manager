@@ -7,6 +7,7 @@ import TaskList from './components/TaskList';
 import { Button } from '@/components/ui/button';
 import AuthButton from './components/AuthButton';
 import { auth } from '@/server/auth';
+import LoginScreen from './components/LoginScreen';
 
 export const instant = false;
 
@@ -15,14 +16,16 @@ export default async function Home() {
 
   const session = await auth.api.getSession({ headers: await headers() });
 
+  if (!session) {
+    return <LoginScreen />;
+  }
+
   let initialPage;
 
-  if (session) {
-    try {
-      initialPage = await createCallerInstance.task.list({ cursor: null, limit: 10 });
-    } catch (error) {
-      console.error('Error fetching initial tasks:', error);
-    }
+  try {
+    initialPage = await createCallerInstance.task.list({ cursor: null, limit: 10 });
+  } catch (error) {
+    console.error('Erro ao buscar tarefas iniciais:', error);
   }
 
   return (
@@ -37,7 +40,7 @@ export default async function Home() {
         </Button>
       </div>
 
-      <TaskList initialPage={initialPage} isLoggedIn={!!session} />
+      <TaskList initialPage={initialPage} />
     </main>
   );
 }
