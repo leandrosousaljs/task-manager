@@ -4,8 +4,11 @@ import TaskForm from '@/app/components/TaskForm';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from 'lucide-react';
+import { requireSession } from '@/server/requireSession';
 
-const NewTask = () => {
+const NewTask = async () => {
+  await requireSession();
+
   return (
     <main className="container mx-auto px-4 py-8 max-w-2xl">
       <Button variant="ghost" asChild className="mb-6 -ml-4 gap-2">

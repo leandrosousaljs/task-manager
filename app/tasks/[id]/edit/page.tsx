@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import type { Task } from '@/types'
+import type { Task } from '@/types';
 import { createCallerInstance } from '@/server/api/root';
 import { TRPCError } from '@trpc/server';
 import TaskForm from '@/app/components/TaskForm';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from 'lucide-react';
+import { requireSession } from '@/server/requireSession';
 
 type EditPageProps = {
   params: Promise<{ id: string }>;
@@ -16,6 +17,7 @@ type EditPageProps = {
 export const instant = false;
 
 const EditPage = async ({ params }: EditPageProps) => {
+  await requireSession();
   const { id } = await params;
 
   let task: Task;
