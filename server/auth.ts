@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { mongodbAdapter } from '@better-auth/mongo-adapter';
 import mongoose from 'mongoose';
 import connectToDatabase from './db/mongodb';
+import Task from '@/models/task.model';
 
 await connectToDatabase();
 
@@ -13,6 +14,14 @@ export const auth = betterAuth({
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+    },
+  },
+  user: {
+    deleteUser: {
+      enabled: true,
+      beforeDelete: async (user) => {
+        await Task.deleteMany({ userId: user.id });
+      },
     },
   },
 });

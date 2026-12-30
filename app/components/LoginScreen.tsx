@@ -7,10 +7,7 @@ const LoginScreen = () => {
         <h1>Task Manager</h1>
         <p>Bem vindo ao task manager, faça login para criar e editar suas tarefas.</p>
         <AuthButton />
-        <p>
-          Nós armazenamos o seu nome, email, foto de perfil, dados de sign-in e tarefas. Para deletar seus dados, acesse
-          /privacy.
-        </p>
+        <p>Nós armazenamos o seu nome, email e foto de perfil. Para deletar seus dados, acesse: /privacy.</p>
       </main>
       <footer>
         <p>

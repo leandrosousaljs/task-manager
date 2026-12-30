@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import AuthButton from './components/AuthButton';
 import { auth } from '@/server/auth';
 import LoginScreen from './components/LoginScreen';
+import DeleteDataButton from './components/DeleteDataButton';
 
 export const instant = false;
 
@@ -35,6 +36,7 @@ export default async function Home() {
           <h1 className="text-3xl font-bold text-foreground">Minhas Tarefas</h1>
         </div>
         <AuthButton />
+        <DeleteDataButton />
         <Button asChild className="gap-2">
           <Link href="/tasks/new">Nova Tarefa</Link>
         </Button>
