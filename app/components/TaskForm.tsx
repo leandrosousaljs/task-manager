@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
+import { getErrorMessage } from '@/lib/getErrorMessage';
 
 type TaskFormProps = {
   task?: Task;
@@ -33,7 +34,7 @@ const TaskForm = ({ task }: TaskFormProps) => {
         router.push('/');
       },
       onError: (error) => {
-        showToast('Ocorreu um erro ao criar a tarefa.', 'error');
+        showToast(getErrorMessage(error, 'Ocorreu um erro ao criar a tarefa'), 'error');
         console.error('Erro ao criar a tarefa:', error);
       },
     }),
@@ -48,7 +49,7 @@ const TaskForm = ({ task }: TaskFormProps) => {
         router.push('/');
       },
       onError: (error) => {
-        showToast('Ocorreu um erro ao atualizar a tarefa.', 'error');
+        showToast(getErrorMessage(error, 'Ocorreu um erro ao criar a tarefa'), 'error');
         console.error('Erro ao atualizar a tarefa:', error);
       },
     }),

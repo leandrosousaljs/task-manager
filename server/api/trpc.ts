@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import { ZodError } from 'zod';
 import { initTRPC, TRPCError } from '@trpc/server';
 import connectToDatabase from '../db/mongodb';
 import { auth } from '../auth';
@@ -8,7 +9,17 @@ export const createContext = async () => {
   return { session };
 };
 
-const t = initTRPC.context<typeof createContext>().create();
+const t = initTRPC.context<typeof createContext>().create({
+  errorFormatter({ shape, error }) {
+    return {
+      ...shape,
+      data: {
+        ...shape.data,
+        zodError: error.cause instanceof ZodError ? error.cause.flatten() : null,
+      },
+    };
+  },
+});
 
 const withDatabase = t.middleware(async ({ next }) => {
   await connectToDatabase();

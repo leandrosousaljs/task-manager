@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from 'lucide-react';
 import { requireSession } from '@/server/requireSession';
 
+export const instant = false;
+
 const NewTask = async () => {
   await requireSession();
 
