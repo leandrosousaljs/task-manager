@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import AuthButton from './AuthButton';
 
 const LoginScreen = () => {
@@ -7,7 +8,10 @@ const LoginScreen = () => {
         <h1>Task Manager</h1>
         <p>Bem vindo ao task manager, faça login para criar e editar suas tarefas.</p>
         <AuthButton />
-        <p>Nós armazenamos o seu nome, email e foto de perfil. Para deletar seus dados, acesse: /privacy.</p>
+        <p>
+          Nós armazenamos o seu nome, email e foto de perfil. Saiba mais:{' '}
+          <Link href="/privacy">Política de Privacidade</Link>.
+        </p>
       </main>
       <footer>
         <p>
